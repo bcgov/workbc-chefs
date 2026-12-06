@@ -365,34 +365,38 @@ export default {
           a.fullName.localeCompare(b.fullName)
         );
 
-        // Get submission status
-        const statuses = await formService.getSubmissionStatuses(
-          this.submissionId
-        );
+        const submission = formService.getSubmission(this.submissionId)
+        console.log("SUBMISSION: ", submission)
+        if (submission.draft === false) {
+          // Get submission status
+          const statuses = await formService.getSubmissionStatuses(
+            this.submissionId
+          );
 
-        this.$emit('draft-enabled', statuses.data[0].code);
+          this.$emit('draft-enabled', statuses.data[0].code);
 
-        this.statusHistory = statuses.data;
-        if (!this.statusHistory.length || !this.statusHistory[0]) {
-          throw new Error(this.$t('trans.statusPanel.noStatusesFound'));
-        } else {
-          // Statuses are returned in date precedence, the 0th item in the array is the current status
-          this.currentStatus = this.statusHistory[0];
+          this.statusHistory = statuses.data;
+          if (!this.statusHistory.length || !this.statusHistory[0]) {
+            throw new Error(this.$t('trans.statusPanel.noStatusesFound'));
+          } else {
+            // Statuses are returned in date precedence, the 0th item in the array is the current status
+            this.currentStatus = this.statusHistory[0];
 
-          // Get the codes that this form is associated with
-          const scRes = await formService.getStatusCodes(this.formId);
-          const statusCodes = scRes.data;
-          if (!statusCodes.length) {
-            throw new Error(this.$t('trans.statusPanel.statusCodesErr'));
+            // Get the codes that this form is associated with
+            const scRes = await formService.getStatusCodes(this.formId);
+            const statusCodes = scRes.data;
+            if (!statusCodes.length) {
+              throw new Error(this.$t('trans.statusPanel.statusCodesErr'));
+            }
+            // For the CURRENT status, add the code details (display name, next codes etc)
+            this.currentStatus.statusCodeDetail = statusCodes.find(
+              (sc) => sc.code === this.currentStatus.code
+            ).statusCode;
+            this.items = this.currentStatus.statusCodeDetail.nextCodes;
           }
-          // For the CURRENT status, add the code details (display name, next codes etc)
-          this.currentStatus.statusCodeDetail = statusCodes.find(
-            (sc) => sc.code === this.currentStatus.code
-          ).statusCode;
-          this.items = this.currentStatus.statusCodeDetail.nextCodes;
-        }
-        if (!this.form.enableSubmitterDraft) {
-          this.items = this.items.filter((item) => item !== 'REVISING');
+          if (!this.form.enableSubmitterDraft) {
+            this.items = this.items.filter((item) => item !== 'REVISING');
+          }
         }
       } catch (error) {
         this.addNotification({
