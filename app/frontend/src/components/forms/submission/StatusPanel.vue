@@ -366,6 +366,7 @@ export default {
         );
 
         const submission = await formService.getSubmission(this.submissionId)
+        console.log("SUBMISSION: ", submission)
         if (submission.submission.draft === false) {
           // Get submission status
           const statuses = await formService.getSubmissionStatuses(
