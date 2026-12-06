@@ -365,9 +365,8 @@ export default {
           a.fullName.localeCompare(b.fullName)
         );
 
-        const submission = await formService.getSubmission(this.submissionId)
-        console.log("SUBMISSION: ", submission)
-        if (submission.submission.draft === false) {
+        const submissionResponse = await formService.getSubmission(this.submissionId)
+        if (submissionResponse.data.submission.draft === false) {
           // Get submission status
           const statuses = await formService.getSubmissionStatuses(
             this.submissionId
