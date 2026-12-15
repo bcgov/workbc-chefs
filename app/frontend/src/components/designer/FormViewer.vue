@@ -1236,13 +1236,14 @@ export default {
       this.doYouWantToSaveTheDraft = false;
     },
     beforeWindowUnload(e) {
-      if (!this.preview && !this.readOnly) {
+      if (!this.preview && !this.readOnly && this.formDataEntered) {
         e.preventDefault();
         e.returnValue = '';
       }
     },
   },
   async created() {
+    window.addEventListener('beforeunload', this.beforeWindowUnload)
     if (this.submissionId && this.isDuplicate) {
       // Run when make new submission from existing one called. Get the
       // published version of form, and then get the submission data.
